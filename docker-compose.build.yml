@@ -1,0 +1,41 @@
+version: "3.9"
+services:
+  mysql:
+    image: mysql:5.7
+    platform: linux/x86_64
+    container_name: testsigma_mysql
+    restart: always
+    volumes:
+      - ./deploy/docker/db_data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: testsigma_opensource
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    ports:
+      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-P", "3306", "-u", "root", "--password=root"]
+      interval: 1s
+      retries: 120
+      timeout: 5s
+  testsigma_server:
+    build:
+      context: .
+      dockerfile: Dockerfile.build
+    image: testsigma-server:local
+    container_name: testsigma_server
+    ports:
+      - "9090:9090"
+      - "443:443"
+    volumes:
+      - ./deploy/docker/ts_data:/opt/app/ts_data
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      - MYSQL_HOST_NAME=mysql
+      - TS_DATA_DIR=/opt/app/ts_data
+      - TESTSIGMA_WEB_PORT=443
+      - TESTSIGMA_SERVER_PORT=9090
