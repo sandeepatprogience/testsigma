@@ -5,3 +5,8 @@ out/**
 bin/**
 logs/**
 *.zip
+
+# Docker data directories (contain database files and sockets)
+deploy/docker/db_data/
+deploy/docker/ts_data/
+*.sock
